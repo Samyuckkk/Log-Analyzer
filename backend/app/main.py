@@ -1,4 +1,3 @@
-
 from fastapi import FastAPI, UploadFile, File, HTTPException
 
 from app.parser import parse_log_text
@@ -6,12 +5,21 @@ from app.detector import detect_incidents
 from app.grouper import group_incidents
 from app.llm_analyzer import analyze_incident
 
+from fastapi.middleware.cors import CORSMiddleware
+
 app = FastAPI(
     title="LogLens AI",
     description="AI-powered application log analyzer",
     version="1.0.0"
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/")
 def home():
@@ -49,6 +57,14 @@ async def analyze_logs(file: UploadFile = File(...)):
 
         for incident in incidents:
             analysis = analyze_incident(incident)
+
+            # Add metadata from our deterministic incident detector
+            analysis["incident_type"] = incident["incident_type"]
+            analysis["severity"] = incident["severity"]
+            analysis["start_time"] = incident["start_time"]
+            analysis["end_time"] = incident["end_time"]
+            analysis["services"] = incident["services"]
+
             analyses.append(analysis)
 
         return {
