@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 function App() {
@@ -27,10 +26,13 @@ function App() {
     formData.append("file", selectedFile);
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/analyze", {
-        method: "POST",
-        body: formData,
-      });
+      const response = await fetch(
+        `${import.meta.env.VITE_API_BASE_URL}/analyze`,
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
 
       const data = await response.json();
 
@@ -102,10 +104,10 @@ function App() {
             </p>
           </div>
 
-          <div className="hidden sm:flex items-center gap-3 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3">
+          {/* <div className="hidden sm:flex items-center gap-3 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3">
             <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
             <span className="text-sm text-slate-300">Backend connected</span>
-          </div>
+          </div> */}
         </header>
 
         {/* Welcome section */}
@@ -221,7 +223,7 @@ function App() {
             </button>
           </div>
         </section>
-        
+
         {/* Error Message */}
         {error && (
           <div className="mt-8 p-5 rounded-xl border border-red-500/30 bg-red-500/10">
